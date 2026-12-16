@@ -1,16 +1,48 @@
 [package]
-authors = ["USAGI.NETWORK / Usagi Ito <the@usagi.network>"]
-categories = ["encoding"]
-description = "Implementation of Geological Survey of Japan algorithms."
-documentation = "https://docs.rs/gsj"
-edition = "2018"
-keywords = ["gsj", "maptiles", "nishiokanagatsu2015", "dem", "dempng"]
-license = "MIT"
 name = "gsj"
-readme = "README.md"
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.100.1"
+authors = ["USAGI.NETWORK / Usagi Ito <the@usagi.network>"]
+description = "Geological Survey of Japan (GSJ) codecs and Web API client: Data Tile Map (PNG/WebP/Terrain-RGB/Palette), Seamless Elevation Tiles, and Seamless Geological Map V2."
+documentation = "https://docs.rs/gsj"
 repository = "https://github.com/usagi/gsj"
-version = "1.0.1"
+readme = "README.md"
+license = "MIT"
+keywords = ["gsj", "maptiles", "dem", "dempng", "geology"]
+categories = ["encoding", "science::geo", "web-programming::http-client", "no-std"]
+
+[features]
+default = ["image"]
+alloc = []
+std = ["alloc"]
+serde = ["alloc", "dep:serde"]
+image = ["std", "dep:image"]
+http = ["image", "serde", "dep:reqwest", "dep:serde_json"]
+blocking = ["http", "reqwest/blocking"]
 
 [dependencies]
-image = "0.23.9"
-thiserror = "1.0.20"
+image = { version = "0.25", optional = true, default-features = false, features = ["png", "webp"] }
+reqwest = { version = "0.13", optional = true, default-features = false, features = ["rustls", "http2", "charset", "system-proxy"] }
+serde = { version = "1", optional = true, default-features = false, features = ["derive", "alloc"] }
+serde_json = { version = "1", optional = true }
+
+[dev-dependencies]
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "macros"] }
+
+[[example]]
+name = "elev_mt_fuji"
+required-features = ["http"]
+
+[[example]]
+name = "geology_mt_fuji"
+required-features = ["http"]
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(docsrs)'] }
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]

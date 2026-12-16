@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+    tags: ["*"]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Format, Clippy, Test & Docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Clippy (no-default-features)
+        run: cargo clippy --all-targets --no-default-features -- -D warnings -D clippy::pedantic
+      - name: Clippy (alloc + serde)
+        run: cargo clippy --all-targets --no-default-features --features alloc,serde -- -D warnings -D clippy::pedantic
+      - name: Clippy (default / image)
+        run: cargo clippy --all-targets -- -D warnings -D clippy::pedantic
+      - name: Clippy (all-features)
+        run: cargo clippy --all-targets --all-features -- -D warnings -D clippy::pedantic
+      - name: Test (no-default-features)
+        run: cargo test --no-default-features
+      - name: Test (alloc + serde)
+        run: cargo test --no-default-features --features alloc,serde
+      - name: Test (default / image)
+        run: cargo test
+      - name: Test (all-features, including live GSJ endpoints)
+        run: cargo test --all-features
+      - name: Build documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+        run: cargo doc --no-deps --all-features
